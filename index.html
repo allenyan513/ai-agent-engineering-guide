@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 工程原理 · 通用技术指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f0e0d;
+  --paper: #f5f0e8;
+  --paper-dark: #ebe4d6;
+  --accent: #c84b2f;
+  --accent-soft: #e8967c;
+  --gold: #b8860b;
+  --teal: #1a6b6b;
+  --teal-light: #e8f4f4;
+  --code-bg: #1c1917;
+  --code-fg: #e7e2d7;
+  --border: #c8bfaa;
+  --muted: #6b6355;
+  --tag-bg: #e8e0d0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', 'Noto Serif SC', sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: 52px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.nav-brand {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  color: var(--accent-soft);
+}
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  color: #c8bfaa;
+  text-decoration: none;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--paper); }
+
+/* ── HERO ── */
+.hero {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 6rem 2rem 5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 50%, rgba(200,75,47,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 80% 50%, rgba(26,107,107,0.10) 0%, transparent 70%);
+}
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: var(--accent-soft);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+.hero h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent-soft);
+}
+.hero-sub {
+  font-size: 1.05rem;
+  color: #a09880;
+  max-width: 560px;
+  margin: 0 auto 3rem;
+  position: relative;
+}
+.hero-tags {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  position: relative;
+}
+.tag {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #c8bfaa;
+  padding: 0.35rem 0.9rem;
+  border-radius: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+/* ── TOC ── */
+.toc-section {
+  background: var(--paper-dark);
+  border-top: 3px solid var(--accent);
+  border-bottom: 1px solid var(--border);
+  padding: 2.5rem 2rem;
+}
+.toc-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+.toc-card {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color .2s, transform .2s;
+  display: block;
+}
+.toc-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.toc-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+.toc-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
+.toc-card p { font-size: 13px; color: var(--muted); }
+
+/* ── MAIN LAYOUT ── */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ── CHAPTER ── */
+.chapter {
+  padding: 5rem 0 4rem;
+  border-bottom: 1px solid var(--border);
+}
+.chapter-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+.chapter-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding-top: 0.6rem;
+  white-space: nowrap;
+}
+.chapter h2 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.chapter-intro {
+  font-size: 1.05rem;
+  color: var(--muted);
+  margin-bottom: 3rem;
+  padding-left: 0;
+  border-left: 3px solid var(--accent-soft);
+  padding-left: 1.2rem;
+}
+
+/* ── SECTIONS ── */
+.section { margin-bottom: 3.5rem; }
+.section h3 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.section h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 1.5rem 0 0.5rem;
+  color: var(--teal);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.section p { margin-bottom: 1rem; color: #2a2520; }
+
+/* ── DIAGRAM BOX ── */
+.diagram {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  padding: 2rem;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border-left: 3px solid var(--accent);
+}
+.diagram .cm { color: #6b8a6b; }
+.diagram .hl { color: #e8967c; }
+.diagram .kw { color: #7ec8c8; }
+.diagram .str { color: #c8c07e; }
+.diagram .num { color: #c8967e; }
+
+/* ── CODE BLOCK ── */
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border-radius: 2px;
+}
+pre .cm { color: #6b8a6b; }
+pre .kw { color: #7ec8c8; }
+pre .str { color: #c8c07e; }
+pre .fn { color: #e8967c; }
+pre .num { color: #c8967e; }
+pre .var { color: #c8d8e8; }
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88em;
+  background: var(--tag-bg);
+  padding: 0.15em 0.4em;
+  border-radius: 2px;
+  color: var(--accent);
+}
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+/* ── CALLOUT ── */
+.callout {
+  border: 1px solid var(--border);
+  padding: 1.2rem 1.5rem;
+  margin: 1.5rem 0;
+  position: relative;
+}
+.callout.tip { border-left: 4px solid var(--teal); background: var(--teal-light); }
+.callout.warn { border-left: 4px solid var(--gold); background: #faf5e8; }
+.callout.danger { border-left: 4px solid var(--accent); background: #fdf0ee; }
+.callout-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.callout.tip .callout-label { color: var(--teal); }
+.callout.warn .callout-label { color: var(--gold); }
+.callout.danger .callout-label { color: var(--accent); }
+.callout p { margin-bottom: 0; font-size: 0.95rem; }
+
+/* ── COMPARISON TABLE ── */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 14px;
+}
+.compare-table th {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+.compare-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.compare-table tr:nth-child(even) td { background: var(--paper-dark); }
+.good { color: var(--teal); font-weight: 500; }
+.bad { color: var(--accent); font-weight: 500; }
+
+/* ── FLOW DIAGRAM ── */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+.flow-box {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.6rem 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.flow-box.accent { background: var(--accent); }
+.flow-box.teal { background: var(--teal); }
+.flow-box.gold { background: var(--gold); color: var(--ink); }
+.flow-arrow {
+  color: var(--muted);
+  font-size: 1.2rem;
+  padding: 0 0.3rem;
+}
+.flow-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin: 1rem 0; }
+.flow-row { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+
+/* ── STEP LIST ── */
+.steps { counter-reset: step; list-style: none; }
+.steps li {
+  counter-increment: step;
+  padding: 1rem 1rem 1rem 3.5rem;
+  position: relative;
+  border-bottom: 1px solid var(--paper-dark);
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0.75rem;
+  top: 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  width: 1.8rem;
+  height: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+.steps li strong { display: block; margin-bottom: 0.3rem; }
+
+/* ── CONCEPT GRID ── */
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.concept-card {
+  background: var(--paper-dark);
+  border: 1px solid var(--border);
+  padding: 1.2rem;
+}
+.concept-card .icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+.concept-card h5 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; }
+.concept-card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* ── EXAMPLE BOX ── */
+.example {
+  background: var(--paper-dark);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+.example-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+.example .role {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.3rem;
+}
+.example .role.user { color: var(--teal); }
+.example .role.assistant { color: var(--accent); }
+.example .role.system { color: var(--gold); }
+.example .msg {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.msg-group { margin-bottom: 1rem; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink);
+  color: #6b6355;
+  text-align: center;
+  padding: 2.5rem 2rem;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+}
+footer a { color: var(--accent-soft); text-decoration: none; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  nav { padding: 0 1rem; }
+  .nav-links { display: none; }
+  .container { padding: 0 1rem; }
+  .chapter { padding: 3rem 0 2.5rem; }
+  .chapter-header { flex-direction: column; gap: 0.3rem; }
+  .flow { flex-direction: column; align-items: flex-start; }
+  .diagram { font-size: 11px; }
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.hero > * { animation: fadeUp 0.6s ease both; }
+.hero .hero-eyebrow { animation-delay: 0.1s; }
+.hero h1 { animation-delay: 0.2s; }
+.hero-sub { animation-delay: 0.3s; }
+.hero-tags { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-brand">// AI Engineer Guide</span>
+  <ul class="nav-links">
+    <li><a href="#agent">Agent 架构</a></li>
+    <li><a href="#prompt">Prompt 工程</a></li>
+    <li><a href="#mcp">MCP 协议</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">· 通用技术原理 · 不绑定特定平台 ·</div>
+  <h1>AI Agent<br><em>工程师</em>必懂的三件事</h1>
+  <p class="hero-sub">Agent 架构设计、Prompt Engineering 原理、MCP 协议——这是构建可靠 AI 应用的底层知识，换哪家模型都用得上。</p>
+  <div class="hero-tags">
+    <span class="tag">agentic-loop</span>
+    <span class="tag">few-shot</span>
+    <span class="tag">structured-output</span>
+    <span class="tag">mcp-protocol</span>
+    <span class="tag">context-management</span>
+    <span class="tag">error-propagation</span>
+  </div>
+</section>
+
+<!-- TOC -->
+<section class="toc-section">
+  <div class="toc-inner">
+    <a class="toc-card" href="#agent">
+      <div class="toc-num">PART 01</div>
+      <h3>Agent 架构设计</h3>
+      <p>编排、上下文传递、错误传播的工程原理</p>
+    </a>
+    <a class="toc-card" href="#prompt">
+      <div class="toc-num">PART 02</div>
+      <h3>Prompt Engineering</h3>
+      <p>Few-shot、结构化输出、减少误报的系统方法</p>
+    </a>
+    <a class="toc-card" href="#mcp">
+      <div class="toc-num">PART 03</div>
+      <h3>MCP 协议</h3>
+      <p>跨模型工具集成标准，AI 的"USB 接口"</p>
+    </a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+     PART 1: AGENT ARCHITECTURE
+═══════════════════════════════════ -->
+<article id="agent" class="container">
+<div class="chapter">
+  <div class="chapter-header">
+    <span class="chapter-num">PART 01</span>
+    <h2>Agent 架构设计</h2>
+  </div>
+  <p class="chapter-intro">一个 Agent 本质上是：让 LLM 反复"思考→调用工具→看结果→再思考"，直到任务完成。搞懂这个循环的结构，是构建可靠 AI 应用的第一步。</p>
+
+  <!-- 1.1 Agentic Loop -->
+  <div class="section">
+    <h3>1.1 核心机制：Agentic Loop（智能体循环）</h3>
+    <p>传统程序调用 LLM 是一次性的：发一个请求，拿一个回答，结束。而 Agent 是<strong>循环式</strong>的——模型每次回答可能是"我需要调用一个工具"，程序执行完工具后把结果喂回去，继续下一轮。</p>
+
+    <div class="diagram">
+<span class="cm">┌─────────────────────────────────────────────────────┐</span>
+<span class="cm">│                  AGENTIC LOOP                       │</span>
+<span class="cm">└─────────────────────────────────────────────────────┘</span>
+
+  <span class="kw">你的程序</span>                    <span class="hl">LLM 模型</span>
+
+  发送消息 ──────────────────▶  思考...
+  （含工具定义）                 ↓
+                              <span class="str">stop_reason = "tool_use"</span>
+  ←────── 返回 tool_call ───────  "我需要调用 search_web"
+  ↓
+  <span class="kw">执行工具</span>（真正运行代码）
+  ↓
+  把结果加入对话 ──────────────▶  继续思考...
+                              ↓
+                              <span class="str">stop_reason = "end_turn"</span>
+  ←────── 返回最终答案 ──────────  "根据搜索结果，答案是..."
+
+<span class="cm">  关键：循环在 stop_reason = "end_turn" 时才停止</span>
+    </div>
+
+    <h4>控制流的正确写法</h4>
+    <pre><span class="cm"># 伪代码：任何 LLM SDK 都适用此结构</span>
+
+<span class="kw">def</span> <span class="fn">run_agent</span>(messages, tools):
+    <span class="kw">while</span> True:
+        response = llm.<span class="fn">complete</span>(messages=messages, tools=tools)
+
+        <span class="cm"># 任务完成，退出循环</span>
+        <span class="kw">if</span> response.stop_reason == <span class="str">"end_turn"</span>:
+            <span class="kw">return</span> response.content
+
+        <span class="cm"># 需要调用工具，继续循环</span>
+        <span class="kw">if</span> response.stop_reason == <span class="str">"tool_use"</span>:
+            tool_results = []
+            <span class="kw">for</span> tool_call <span class="kw">in</span> response.tool_calls:
+                result = <span class="fn">execute_tool</span>(tool_call.name, tool_call.input)
+                tool_results.<span class="fn">append</span>({
+                    <span class="str">"tool_call_id"</span>: tool_call.id,
+                    <span class="str">"content"</span>: result
+                })
+
+            <span class="cm"># 把工具结果追加到对话历史</span>
+            messages.<span class="fn">append</span>(response)          <span class="cm"># assistant 回复</span>
+            messages.<span class="fn">append</span>(tool_results)        <span class="cm"># tool 结果</span>
+            <span class="cm"># 继续下一轮</span></pre>
+
+    <div class="callout warn">
+      <div class="callout-label">⚠ 常见陷阱</div>
+      <p>不要用"解析文本判断是否结束"（如检查回答里有没有"任务完成"这几个字）。应该依赖 <code>stop_reason</code>。LLM 的输出是概率性的，解析文本会有随机失败率。</p>
+    </div>
+  </div>
+
+  <!-- 1.2 Multi-Agent -->
+  <div class="section">
+    <h3>1.2 多智能体编排：分工协作</h3>
+    <p>当任务太复杂时，一个 Agent 搞不定——不是因为它"不够聪明"，而是<strong>上下文窗口有限</strong>，同时做太多事会让注意力分散、出错率上升。解决方案是多个 Agent 分工。</p>
+
+    <h4>经典模式：Hub & Spoke（主从架构）</h4>
+    <div class="diagram">
+<span class="cm">                    ┌─────────────┐</span>
+                    │  <span class="hl">Coordinator</span> │  ← 主控 Agent：任务分解、调度、聚合结果
+<span class="cm">                    └──────┬──────┘</span>
+          <span class="cm">┌────────────┬──┴────────────┐</span>
+<span class="cm">          ▼            ▼               ▼</span>
+   ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+   │  <span class="kw">SearchAgent</span> │ │  <span class="kw">AnalyzeAgent</span>│ │ <span class="kw">WriteAgent</span>  │
+   │  （搜索网络）  │ │  （分析文档）  │ │  （撰写报告）  │
+<span class="cm">   └─────────────┘ └─────────────┘ └─────────────┘</span>
+
+<span class="cm">  重要：子 Agent 之间不直接通信，所有协调都经过 Coordinator</span>
+<span class="cm">  好处：可观测性强、错误处理统一、信息流可控</span>
+    </div>
+
+    <h4>关键原则：子 Agent 没有记忆</h4>
+    <div class="callout danger">
+      <div class="callout-label">⚡ 核心概念</div>
+      <p>每个子 Agent 都是"无记忆"的——它只知道你在本次调用时传给它的内容。<strong>父 Agent 的对话历史不会自动传递给子 Agent。</strong>你必须显式地把需要的上下文包含在子 Agent 的提示词里。</p>
+    </div>
+
+    <pre><span class="cm"># 错误做法：子 Agent 拿不到任何上下文</span>
+result = spawn_agent(
+    agent=<span class="str">"WriteAgent"</span>,
+    prompt=<span class="str">"请根据研究结果写一份报告"</span>   <span class="cm"># ❌ 什么是"研究结果"？</span>
+)
+
+<span class="cm"># 正确做法：显式传入所有需要的上下文</span>
+result = spawn_agent(
+    agent=<span class="str">"WriteAgent"</span>,
+    prompt=<span class="fn">f"""</span><span class="str">请写一份关于"AI对创意行业影响"的报告。
+
+以下是已收集的研究结论：
+{search_results}     # ← 搜索 Agent 的输出
+
+以下是关键文献摘要：
+{analysis_results}   # ← 分析 Agent 的输出
+
+要求：……</span><span class="fn">"""</span>
+)</pre>
+
+    <h4>并行 vs 串行</h4>
+    <table class="compare-table">
+      <tr><th>场景</th><th>推荐方式</th><th>原因</th></tr>
+      <tr><td>搜索多个独立话题</td><td class="good">并行</td><td>各任务互不依赖，并行可减少总延迟</td></tr>
+      <tr><td>先搜索再分析</td><td class="bad">串行</td><td>分析依赖搜索结果，必须按序执行</td></tr>
+      <tr><td>检查多个文件</td><td class="good">并行</td><td>文件独立，同时处理效率最高</td></tr>
+      <tr><td>身份验证→执行操作</td><td class="bad">串行</td><td>安全关键，必须保证顺序</td></tr>
+    </table>
+  </div>
+
+  <!-- 1.3 Context Passing -->
+  <div class="section">
+    <h3>1.3 上下文传递：信息如何流动</h3>
+    <p>上下文（Context）是 LLM 的"工作记忆"——它看不到的东西，就当不存在。管理好上下文是 Agent 工程的核心难题。</p>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <span class="icon">📥</span>
+        <h5>追加式历史</h5>
+        <p>每轮对话把上下文累积追加。简单，但 token 越来越多，成本上升。</p>
+      </div>
+      <div class="concept-card">
+        <span class="icon">🗜️</span>
+        <h5>渐进式压缩</h5>
+        <p>定期把旧历史压缩成摘要。省 token，但数字、日期容易在压缩中丢失。</p>
+      </div>
+      <div class="concept-card">
+        <span class="icon">📌</span>
+        <h5>关键事实提取</h5>
+        <p>把重要数据（订单号、金额、时间）单独提取成结构化块，始终保留在上下文顶部。</p>
+      </div>
+      <div class="concept-card">
+        <span class="icon">✂️</span>
+        <h5>工具输出裁剪</h5>
+        <p>API 返回 40 个字段，但只有 5 个有用。不裁剪会浪费大量 token 并干扰模型注意力。</p>
+      </div>
+    </div>
+
+    <h4>"Lost in the Middle" 问题</h4>
+    <p>研究表明，LLM 对上下文头部和尾部的内容注意力最强，<strong>中间部分容易被忽略</strong>。设计 prompt 时：</p>
+    <pre><span class="cm"># 推荐的上下文结构顺序</span>
+
+<span class="var">system_prompt</span> = <span class="str">"""
+[最重要的指令和规则]      ← 放最前面，不会被遗忘
+
+--- 背景信息 ---
+{background_context}       ← 放中间（相对次要）
+
+--- 关键事实（始终保留）---
+客户ID: {customer_id}      ← 关键数据也放到尾部附近
+订单: {order_details}
+
+--- 当前任务 ---
+{current_task}             ← 放最后，模型处理时印象最深
+"""</span></pre>
+  </div>
+
+  <!-- 1.4 Error Propagation -->
+  <div class="section">
+    <h3>1.4 错误传播：失败时怎么办</h3>
+    <p>现实中的工具调用会失败：网络超时、权限不足、数据不存在……错误处理的设计决定了一个 Agent 系统是否真正可靠。</p>
+
+    <h4>错误分类</h4>
+    <table class="compare-table">
+      <tr><th>类型</th><th>例子</th><th>正确处理</th></tr>
+      <tr><td><strong>瞬时错误</strong></td><td>网络超时、服务临时不可用</td><td class="good">本地重试（指数退避），重试后仍失败再上报</td></tr>
+      <tr><td><strong>验证错误</strong></td><td>输入格式不对、缺少必填字段</td><td class="bad">不重试，直接上报，说明原因</td></tr>
+      <tr><td><strong>业务错误</strong></td><td>余额不足、超出权限</td><td class="bad">不重试，返回用户友好说明</td></tr>
+      <tr><td><strong>权限错误</strong></td><td>未授权访问</td><td class="bad">不重试，可能需要升级到人工处理</td></tr>
+    </table>
+
+    <h4>结构化错误响应（示例）</h4>
+    <pre><span class="cm"># 工具应该返回的错误格式（示例，不依赖特定框架）</span>
+
+<span class="kw">def</span> <span class="fn">search_customer</span>(customer_id):
+    <span class="kw">try</span>:
+        result = db.<span class="fn">query</span>(customer_id)
+        <span class="kw">return</span> { <span class="str">"success"</span>: True, <span class="str">"data"</span>: result }
+    <span class="kw">except</span> TimeoutError:
+        <span class="kw">return</span> {
+            <span class="str">"success"</span>: False,
+            <span class="str">"error_type"</span>: <span class="str">"transient"</span>,         <span class="cm"># 错误类别</span>
+            <span class="str">"is_retryable"</span>: True,              <span class="cm"># 可以重试</span>
+            <span class="str">"message"</span>: <span class="str">"数据库连接超时，请稍后重试"</span>
+        }
+    <span class="kw">except</span> PermissionError:
+        <span class="kw">return</span> {
+            <span class="str">"success"</span>: False,
+            <span class="str">"error_type"</span>: <span class="str">"permission"</span>,        <span class="cm"># 错误类别</span>
+            <span class="str">"is_retryable"</span>: False,             <span class="cm"># 不可重试</span>
+            <span class="str">"message"</span>: <span class="str">"无权访问该客户记录，需要人工审核"</span>
+        }</pre>
+
+    <div class="callout tip">
+      <div class="callout-label">💡 设计原则</div>
+      <p>子 Agent 应该先尝试在本地恢复（如自动重试瞬时错误），只有本地无法处理时才把错误上报给 Coordinator。上报时必须包含：<strong>失败类型 + 已尝试的操作 + 部分结果（如有）</strong>。这样 Coordinator 才能做出正确的恢复决策。</p>
+    </div>
+
+    <h4>反模式：这些做法会让系统难以调试</h4>
+    <div class="callout danger">
+      <div class="callout-label">❌ 不要这样做</div>
+      <p><strong>静默吃掉错误</strong>：工具出错了，但返回空列表假装成功——下游 Agent 以为没有数据，做出错误决策。<br><br>
+      <strong>遇到任何错误就终止整个流程</strong>：一个子 Agent 的搜索超时，结果整个研究任务失败。正确做法是带着部分结果继续，并在最终输出中标注哪些信息有缺口。<br><br>
+      <strong>返回模糊错误信息</strong>：<code>"操作失败"</code> 对 LLM 毫无帮助，它不知道该重试、换策略还是上报。</p>
+    </div>
+  </div>
+</div>
+</article>
+
+<!-- ═══════════════════════════════════
+     PART 2: PROMPT ENGINEERING
+═══════════════════════════════════ -->
+<article id="prompt" class="container">
+<div class="chapter">
+  <div class="chapter-header">
+    <span class="chapter-num">PART 02</span>
+    <h2>Prompt Engineering 原理</h2>
+  </div>
+  <p class="chapter-intro">Prompt 工程不是"玄学"，而是有规律可循的工程实践。本章讲三个核心技术：让模型学会举一反三的 Few-shot、让输出可被程序解析的 Structured Output、以及减少误报提高精确度的方法论。</p>
+
+  <!-- 2.1 Few-shot -->
+  <div class="section">
+    <h3>2.1 Few-shot Prompting：用例子代替指令</h3>
+    <p>当你用语言描述一个规则，模型可能有多种理解方式。但当你给出 2～4 个具体的输入/输出例子，模型可以直接学习<strong>模式本身</strong>，理解歧义大幅减少。</p>
+
+    <h4>为什么 Few-shot 有效？</h4>
+    <p>LLM 在预训练阶段见过无数"例子→模式→应用"的文本结构，它天然擅长从示例中归纳规律并推广到新情况。相比抽象描述，具体例子提供的信息密度更高。</p>
+
+    <h4>对比：有无 Few-shot 的差异</h4>
+    <div class="example">
+      <div class="example-label">❌ 仅有指令（输出不稳定）</div>
+      <div class="msg-group">
+        <div class="role system">SYSTEM</div>
+        <div class="msg">分析代码审查发现，输出格式要专业，按严重程度分类，给出修改建议。</div>
+      </div>
+      <div class="msg-group">
+        <div class="role assistant">OUTPUT（不稳定）</div>
+        <div class="msg">这段代码有一些问题需要注意。首先，SQL 查询存在安全隐患……（有时是列表，有时是段落，格式各异）</div>
+      </div>
+    </div>
+
+    <div class="example">
+      <div class="example-label">✅ Few-shot（输出格式稳定）</div>
+      <div class="msg-group">
+        <div class="role system">SYSTEM</div>
+        <div class="msg">分析代码，输出格式严格如下示例：<br><br>
+示例输入：<code>query = "SELECT * FROM users WHERE id = " + user_input</code><br>
+示例输出：<br>
+🔴 <strong>[HIGH]</strong> SQL 注入漏洞<br>
+位置：第 3 行<br>
+问题：用户输入直接拼接到 SQL 语句<br>
+修复：使用参数化查询 <code>WHERE id = ?</code><br><br>
+---<br>
+示例输入：<code>def process(): pass  # TODO: implement</code><br>
+示例输出：<br>
+🟡 <strong>[MEDIUM]</strong> 未完成的实现<br>
+位置：第 1 行<br>
+问题：函数体为空，含有 TODO 注释<br>
+修复：实现具体逻辑或移除占位符</div>
+      </div>
+    </div>
+
+    <h4>Few-shot 的最佳实践</h4>
+    <ul class="steps">
+      <li><strong>示例数量：2～4 个</strong>太少模式不够稳定，太多占用 token 且边际收益递减。</li>
+      <li><strong>覆盖边界情况</strong>：不只展示正常情况，还要展示"这种情况不需要报告""这种情况是误报"。</li>
+      <li><strong>包含负例</strong>：告诉模型哪些情况虽然看起来像问题但其实是正常模式（降低误报）。</li>
+      <li><strong>格式示例 = 格式约束</strong>：你展示什么格式，模型就会模仿什么格式。不需要额外的格式说明。</li>
+    </ul>
+  </div>
+
+  <!-- 2.2 Structured Output -->
+  <div class="section">
+    <h3>2.2 结构化输出：让 LLM 的输出可被程序解析</h3>
+    <p>LLM 默认输出自然语言文本。但在自动化流水线中，你需要的是可被代码解析的 JSON 或其他结构化数据——不能让程序去"理解"自然语言。</p>
+
+    <h4>三种方法，可靠性递增</h4>
+
+    <div class="flow-wrap">
+      <div class="flow-row">
+        <div class="flow-box">方法 A<br><small>提示词约束</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box">方法 B<br><small>JSON Schema</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-box accent">方法 C<br><small>Tool Use 强制</small></div>
+      </div>
+      <small style="color:var(--muted)">可靠性从左到右递增 →</small>
+    </div>
+
+    <h4>方法 A：提示词约束（最简单，不够可靠）</h4>
+    <pre><span class="cm"># 告诉模型只输出 JSON，但无法保证</span>
+prompt = <span class="str">"""请以 JSON 格式输出分析结果：
+{"severity": "high/medium/low", "issue": "...", "fix": "..."}
+只输出 JSON，不要其他文字。"""</span>
+
+<span class="cm"># 问题：模型可能输出 ```json ... ``` 或前面加一句话</span>
+<span class="cm"># 需要额外的清洗代码，仍有小概率格式错误</span></pre>
+
+    <h4>方法 B：JSON Schema 约束（更可靠）</h4>
+    <pre><span class="cm"># 大多数现代 LLM API 支持 response_format 参数</span>
+response = llm.<span class="fn">complete</span>(
+    prompt=<span class="str">"分析这段代码的安全问题"</span>,
+    response_format={
+        <span class="str">"type"</span>: <span class="str">"json_schema"</span>,
+        <span class="str">"schema"</span>: {
+            <span class="str">"type"</span>: <span class="str">"object"</span>,
+            <span class="str">"properties"</span>: {
+                <span class="str">"severity"</span>: {
+                    <span class="str">"type"</span>: <span class="str">"string"</span>,
+                    <span class="str">"enum"</span>: [<span class="str">"high"</span>, <span class="str">"medium"</span>, <span class="str">"low"</span>]
+                },
+                <span class="str">"issues"</span>: {
+                    <span class="str">"type"</span>: <span class="str">"array"</span>,
+                    <span class="str">"items"</span>: { <span class="str">"type"</span>: <span class="str">"string"</span> }
+                },
+                <span class="str">"explanation"</span>: { <span class="str">"type"</span>: <span class="str">"string"</span> }
+            },
+            <span class="str">"required"</span>: [<span class="str">"severity"</span>, <span class="str">"issues"</span>]
+        }
+    }
+)
+<span class="cm"># 输出保证符合 schema 的语法，但语义仍可能有误</span></pre>
+
+    <h4>方法 C：Tool Use 强制结构化（最可靠）</h4>
+    <p>把"提取结构化数据"伪装成一个"工具调用"。这样模型会主动生成符合工具参数 schema 的 JSON，而不是生成自然语言再转换。</p>
+    <pre><span class="cm"># 定义一个"提取工具"，实际上只是为了强制结构化输出</span>
+tools = [{
+    <span class="str">"name"</span>: <span class="str">"extract_code_issues"</span>,
+    <span class="str">"description"</span>: <span class="str">"提取代码中发现的安全和质量问题"</span>,
+    <span class="str">"parameters"</span>: {
+        <span class="str">"type"</span>: <span class="str">"object"</span>,
+        <span class="str">"properties"</span>: {
+            <span class="str">"issues"</span>: {
+                <span class="str">"type"</span>: <span class="str">"array"</span>,
+                <span class="str">"items"</span>: {
+                    <span class="str">"type"</span>: <span class="str">"object"</span>,
+                    <span class="str">"properties"</span>: {
+                        <span class="str">"severity"</span>: { <span class="str">"enum"</span>: [<span class="str">"high"</span>, <span class="str">"medium"</span>, <span class="str">"low"</span>] },
+                        <span class="str">"line"</span>: { <span class="str">"type"</span>: <span class="str">"integer"</span> },
+                        <span class="str">"description"</span>: { <span class="str">"type"</span>: <span class="str">"string"</span> },
+                        <span class="str">"fix"</span>: { <span class="str">"type"</span>: <span class="str">"string"</span> }
+                    },
+                    <span class="str">"required"</span>: [<span class="str">"severity"</span>, <span class="str">"description"</span>]
+                }
+            }
+        }
+    }
+}]
+
+response = llm.<span class="fn">complete</span>(
+    prompt=<span class="str">"分析这段代码"</span>,
+    tools=tools,
+    tool_choice=<span class="str">"any"</span>  <span class="cm"># 强制必须调用工具</span>
+)
+<span class="cm"># 从 tool_call 的 arguments 里取数据，格式绝对正确</span></pre>
+
+    <h4>Schema 设计技巧</h4>
+    <table class="compare-table">
+      <tr><th>情况</th><th>设计方式</th><th>原因</th></tr>
+      <tr><td>文档里不一定有这个信息</td><td class="good">字段设为 nullable（可选）</td><td>否则模型会编造数据来满足 required</td></tr>
+      <tr><td>类别固定但可能有新类型</td><td class="good">enum 里加一个 "other" + 描述字段</td><td>避免模型强行归类到不合适的已知类别</td></tr>
+      <tr><td>数值需要验证一致性</td><td class="good">同时提取 calculated 和 stated 两个字段</td><td>可以对比发现语义错误（如明细不等于总计）</td></tr>
+    </table>
+  </div>
+
+  <!-- 2.3 False Positives -->
+  <div class="section">
+    <h3>2.3 控制误报：提高精确度</h3>
+    <p>对于代码审查、安全检测、内容审核等场景，误报（False Positive）比漏报危害更大——它会让用户失去对系统的信任，最终忽略所有警告，包括真正重要的那些。</p>
+
+    <h4>误报的根本原因</h4>
+    <div class="concept-grid">
+      <div class="concept-card">
+        <span class="icon">🌫️</span>
+        <h5>标准模糊</h5>
+        <p>"要保守一点" "只报高可信度" 这类指令太抽象，模型无法准确执行。</p>
+      </div>
+      <div class="concept-card">
+        <span class="icon">🔍</span>
+        <h5>过于宽泛</h5>
+        <p>"检查所有潜在问题" 导致模型把所有不确定的情况都报出来。</p>
+      </div>
+      <div class="concept-card">
+        <span class="icon">📭</span>
+        <h5>缺少负例</h5>
+        <p>没有示例说明哪些情况是可接受的，模型没有参照。</p>
+      </div>
+    </div>
+
+    <h4>解决方案：用具体标准替代模糊指令</h4>
+    <div class="example">
+      <div class="example-label">❌ 模糊指令（误报率高）</div>
+      <div class="msg-group">
+        <div class="role system">SYSTEM</div>
+        <div class="msg">检查代码中的问题，要保守，只报高置信度的发现，避免误报。</div>
+      </div>
+    </div>
+
+    <div class="example">
+      <div class="example-label">✅ 具体标准（误报率低）</div>
+      <div class="msg-group">
+        <div class="role system">SYSTEM</div>
+        <div class="msg"><strong>报告下列情况（明确要报）：</strong><br>
+• 代码行为与注释说明相矛盾<br>
+• 未处理的异常路径会导致数据丢失<br>
+• SQL/命令注入风险<br><br>
+<strong>不要报告下列情况（明确不报）：</strong><br>
+• 代码风格偏好（缩进、命名风格等）<br>
+• 项目内部约定的模式（即使看起来非常规）<br>
+• 不影响功能的冗余代码<br><br>
+<strong>严重程度定义：</strong><br>
+HIGH：可被利用的安全漏洞，例如 <code>eval(user_input)</code><br>
+MEDIUM：有错误路径会导致数据损坏，例如未加事务的批量写入<br>
+LOW：不影响正确性的改进建议</div>
+      </div>
+    </div>
+
+    <h4>验证-重试循环（Validation-Retry Loop）</h4>
+    <p>对于结构化提取，模型有时会因为格式问题输出错误。正确做法是把错误反馈给模型让它自我修正，而不是直接报错：</p>
+    <pre><span class="kw">def</span> <span class="fn">extract_with_retry</span>(document, max_retries=<span class="num">2</span>):
+    messages = [{ <span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: document }]
+
+    <span class="kw">for</span> attempt <span class="kw">in</span> range(max_retries):
+        result = llm.<span class="fn">complete</span>(messages, tools=[extract_tool])
+        extracted = result.tool_calls[<span class="num">0</span>].arguments
+
+        <span class="cm"># 运行验证</span>
+        errors = <span class="fn">validate</span>(extracted)
+        <span class="kw">if not</span> errors:
+            <span class="kw">return</span> extracted   <span class="cm"># 验证通过，返回结果</span>
+
+        <span class="cm"># 验证失败：把错误反馈给模型</span>
+        messages.<span class="fn">append</span>({ <span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: result })
+        messages.<span class="fn">append</span>({
+            <span class="str">"role"</span>: <span class="str">"user"</span>,
+            <span class="str">"content"</span>: <span class="fn">f</span><span class="str">"提取结果有以下问题，请修正：\n{errors}"</span>
+        })
+        <span class="cm"># 继续下一轮重试</span>
+
+    <span class="kw">raise</span> ExtractionError(<span class="str">"多次重试后仍无法提取正确结果"</span>)</pre>
+
+    <div class="callout tip">
+      <div class="callout-label">💡 什么时候重试无效</div>
+      <p>重试只能解决<strong>格式错误</strong>（模型知道信息但输出结构不对）。如果信息在原始文档中根本不存在，再多重试也没用——应该把字段设为 nullable，让模型返回 null 而不是编造。</p>
+    </div>
+  </div>
+</div>
+</article>
+
+<!-- ═══════════════════════════════════
+     PART 3: MCP PROTOCOL
+═══════════════════════════════════ -->
+<article id="mcp" class="container">
+<div class="chapter">
+  <div class="chapter-header">
+    <span class="chapter-num">PART 03</span>
+    <h2>MCP 协议</h2>
+  </div>
+  <p class="chapter-intro">MCP（Model Context Protocol）是一个让 AI 模型调用外部工具和数据源的开放标准协议。就像 USB 统一了外设接口，MCP 试图统一"AI 模型连接外部世界"的方式——一次接入，各家模型都能用。</p>
+
+  <!-- 3.1 What is MCP -->
+  <div class="section">
+    <h3>3.1 MCP 是什么：AI 的"USB 接口"</h3>
+    <p>在 MCP 出现之前，每家 AI 服务（OpenAI、Anthropic、Google……）调用工具的方式各不相同，工具开发者需要为每家平台单独适配。MCP 的目标是：</p>
+
+    <div class="diagram">
+<span class="cm">【没有 MCP 时】</span>
+
+  OpenAI    ──自定义接口──▶  你的数据库工具（为 OpenAI 写的版本）
+  Anthropic ──自定义接口──▶  你的数据库工具（为 Anthropic 写的版本）
+  Gemini    ──自定义接口──▶  你的数据库工具（为 Gemini 写的版本）
+
+  <span class="cm">= 同一个工具，维护 N 份代码</span>
+
+<span class="cm">【有了 MCP 后】</span>
+
+  OpenAI    ─┐
+  Anthropic ─┼──── MCP 标准协议 ────▶  你的数据库工具（一份代码）
+  Gemini    ─┘
+
+  <span class="cm">= 写一次，所有支持 MCP 的模型都能用</span>
+    </div>
+
+    <p>MCP 是 Anthropic 于 2024 年发布的开放协议，已被多家 AI 工具和平台支持（包括 Cursor、Windsurf、Zed 等编辑器，以及各类 AI 助手）。</p>
+  </div>
+
+  <!-- 3.2 Architecture -->
+  <div class="section">
+    <h3>3.2 MCP 的三层结构</h3>
+
+    <div class="diagram">
+<span class="cm">┌─────────────────────────────────────────────────────────┐</span>
+<span class="cm">│                    MCP 架构                              │</span>
+<span class="cm">└─────────────────────────────────────────────────────────┘</span>
+
+  ┌──────────────────────┐
+  │   <span class="hl">MCP Host（宿主）</span>     │  ← AI 应用本体（如 Claude Desktop、Cursor）
+  │   AI 模型运行在这里    │    负责发起连接、路由请求
+<span class="cm">  └──────────┬───────────┘</span>
+             │ MCP 标准协议（JSON-RPC over stdio/HTTP）
+<span class="cm">  ┌──────────┴───────────┐</span>
+  │   <span class="kw">MCP Client（客户端）</span>  │  ← Host 内置，管理与 Server 的连接
+<span class="cm">  └──────────┬───────────┘</span>
+             │
+     <span class="cm">┌────────┴────────────────────┐</span>
+     ▼                           ▼
+  ┌──────────────┐        ┌──────────────┐
+  │ <span class="str">MCP Server A</span>  │        │ <span class="str">MCP Server B</span>  │
+  │  （文件系统）  │        │  （数据库）    │
+  │              │        │              │
+  │ • Tools      │        │ • Tools      │
+  │ • Resources  │        │ • Resources  │
+  │ • Prompts    │        │ • Prompts    │
+<span class="cm">  └──────────────┘        └──────────────┘</span>
+
+  <span class="cm">每个 MCP Server 暴露三类能力：</span>
+  <span class="cm">  Tools     = 可执行的函数（查询数据库、发邮件…）</span>
+  <span class="cm">  Resources = 可读取的数据（文件内容、文档列表…）</span>
+  <span class="cm">  Prompts   = 预定义的提示词模板</span>
+    </div>
+
+    <h4>三类核心能力详解</h4>
+    <table class="compare-table">
+      <tr><th>能力类型</th><th>作用</th><th>例子</th></tr>
+      <tr>
+        <td><strong>Tools（工具）</strong></td>
+        <td>模型可以调用的函数，有输入输出，会产生副作用</td>
+        <td><code>create_file</code>、<code>send_email</code>、<code>run_sql</code></td>
+      </tr>
+      <tr>
+        <td><strong>Resources（资源）</strong></td>
+        <td>只读的内容，供模型读取参考，不产生副作用</td>
+        <td>文档内容、数据库 schema、配置文件</td>
+      </tr>
+      <tr>
+        <td><strong>Prompts（提示词）</strong></td>
+        <td>预定义的提示词模板，可带参数</td>
+        <td>"代码审查模板"、"周报生成模板"</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- 3.3 Protocol -->
+  <div class="section">
+    <h3>3.3 通信协议：MCP 消息格式</h3>
+    <p>MCP 基于 <strong>JSON-RPC 2.0</strong> 协议，通信方式可以是 <code>stdio</code>（标准输入/输出，适合本地进程）或 <code>HTTP + SSE</code>（适合远程服务）。</p>
+
+    <h4>连接建立：握手流程</h4>
+    <div class="diagram">
+  <span class="kw">Client</span>                                     <span class="hl">Server</span>
+
+  initialize ─────────────────────────────▶
+  （声明自己支持的协议版本）
+                                          检查版本兼容性
+                         ◀─────────────── initialized
+                                          （返回支持的能力列表）
+
+  notifications/initialized ──────────────▶
+  （确认握手完成）
+
+  <span class="cm">═══════════════ 正式通信开始 ════════════════</span>
+
+  tools/list ─────────────────────────────▶
+                         ◀─────────────── [工具列表 + schema]
+
+  tools/call ─────────────────────────────▶
+  {name: "search_db", arguments: {...}}
+                         ◀─────────────── {content: [...], isError: false}
+    </div>
+
+    <h4>工具调用消息示例</h4>
+    <pre><span class="cm">// 请求：调用工具</span>
+{
+  <span class="str">"jsonrpc"</span>: <span class="str">"2.0"</span>,
+  <span class="str">"id"</span>: <span class="num">1</span>,
+  <span class="str">"method"</span>: <span class="str">"tools/call"</span>,
+  <span class="str">"params"</span>: {
+    <span class="str">"name"</span>: <span class="str">"search_customer"</span>,
+    <span class="str">"arguments"</span>: {
+      <span class="str">"customer_id"</span>: <span class="str">"C-12345"</span>
+    }
+  }
+}
+
+<span class="cm">// 响应：成功</span>
+{
+  <span class="str">"jsonrpc"</span>: <span class="str">"2.0"</span>,
+  <span class="str">"id"</span>: <span class="num">1</span>,
+  <span class="str">"result"</span>: {
+    <span class="str">"content"</span>: [
+      {
+        <span class="str">"type"</span>: <span class="str">"text"</span>,
+        <span class="str">"text"</span>: <span class="str">"{\"name\": \"张三\", \"email\": \"zhang@example.com\"}"</span>
+      }
+    ],
+    <span class="str">"isError"</span>: <span class="kw">false</span>
+  }
+}
+
+<span class="cm">// 响应：失败（注意 isError 标志）</span>
+{
+  <span class="str">"result"</span>: {
+    <span class="str">"content"</span>: [{ <span class="str">"type"</span>: <span class="str">"text"</span>, <span class="str">"text"</span>: <span class="str">"客户不存在"</span> }],
+    <span class="str">"isError"</span>: <span class="kw">true</span>   <span class="cm">// ← 关键：用这个标志，而不是抛 HTTP 错误</span>
+  }
+}</pre>
+  </div>
+
+  <!-- 3.4 Building MCP Server -->
+  <div class="section">
+    <h3>3.4 实现一个 MCP Server</h3>
+    <p>以下是一个最简单的 MCP Server 结构（以 Python 为例），展示核心概念：</p>
+
+    <pre><span class="cm"># pip install mcp</span>
+<span class="kw">from</span> mcp.server <span class="kw">import</span> Server
+<span class="kw">from</span> mcp.types <span class="kw">import</span> Tool, TextContent
+
+app = <span class="fn">Server</span>(<span class="str">"my-database-server"</span>)
+
+<span class="cm"># ① 声明工具列表（模型连接时会查询这个）</span>
+@app.<span class="fn">list_tools</span>()
+<span class="kw">async def</span> <span class="fn">list_tools</span>():
+    <span class="kw">return</span> [
+        <span class="fn">Tool</span>(
+            name=<span class="str">"search_customer"</span>,
+            <span class="cm"># ↓ 描述非常重要！模型靠这个判断什么时候调用这个工具</span>
+            description=<span class="str">"""在客户数据库中搜索客户信息。
+接受客户ID（如 C-12345）或邮箱地址。
+返回：姓名、邮箱、注册日期、账户状态。
+注意：这个工具只读，不会修改任何数据。"""</span>,
+            inputSchema={
+                <span class="str">"type"</span>: <span class="str">"object"</span>,
+                <span class="str">"properties"</span>: {
+                    <span class="str">"query"</span>: {
+                        <span class="str">"type"</span>: <span class="str">"string"</span>,
+                        <span class="str">"description"</span>: <span class="str">"客户ID 或 邮箱地址"</span>
+                    }
+                },
+                <span class="str">"required"</span>: [<span class="str">"query"</span>]
+            }
+        )
+    ]
+
+<span class="cm"># ② 实现工具逻辑</span>
+@app.<span class="fn">call_tool</span>()
+<span class="kw">async def</span> <span class="fn">call_tool</span>(name, arguments):
+    <span class="kw">if</span> name == <span class="str">"search_customer"</span>:
+        <span class="kw">try</span>:
+            result = <span class="fn">query_database</span>(arguments[<span class="str">"query"</span>])
+            <span class="kw">return</span> [<span class="fn">TextContent</span>(type=<span class="str">"text"</span>, text=<span class="fn">json.dumps</span>(result))]
+        <span class="kw">except</span> Exception <span class="kw">as</span> e:
+            <span class="cm"># 返回错误，使用 isError=True 而不是抛异常</span>
+            <span class="kw">return</span> [<span class="fn">TextContent</span>(type=<span class="str">"text"</span>, text=<span class="fn">str</span>(e))], True
+
+<span class="cm"># ③ 启动 Server（stdio 模式，适合本地工具）</span>
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="kw">import</span> mcp.server.stdio
+    mcp.server.stdio.<span class="fn">run</span>(app)</pre>
+
+    <h4>工具描述的重要性</h4>
+    <div class="callout danger">
+      <div class="callout-label">⚡ 最容易忽视的细节</div>
+      <p>工具描述（description）是模型决定"要不要调用这个工具"的主要依据。描述越详细、边界越清晰，模型的选择就越准确。一个只写 <code>"搜索客户"</code> 的工具，和一个写清楚输入格式、返回字段、适用场景、边界情况的工具，实际使用效果天差地别。</p>
+    </div>
+
+    <h4>工具描述清单</h4>
+    <ul class="steps">
+      <li><strong>这个工具做什么？</strong>用一句话说清楚目的。</li>
+      <li><strong>什么时候用它？</strong>区别于类似工具的适用场景。</li>
+      <li><strong>输入格式是什么？</strong>举例说明（如 "接受 C-12345 格式的 ID"）。</li>
+      <li><strong>返回什么？</strong>列出关键字段，说明可能的空值情况。</li>
+      <li><strong>有什么副作用？</strong>是只读还是会修改数据？</li>
+    </ul>
+  </div>
+
+  <!-- 3.5 MCP vs Custom API -->
+  <div class="section">
+    <h3>3.5 什么时候用 MCP，什么时候直接调 API？</h3>
+
+    <table class="compare-table">
+      <tr><th>场景</th><th>推荐</th><th>原因</th></tr>
+      <tr>
+        <td>工具需要被多个 AI 应用共用</td>
+        <td class="good">MCP Server</td>
+        <td>写一次，多处使用；标准化便于维护</td>
+      </tr>
+      <tr>
+        <td>团队内部特定业务流程</td>
+        <td class="good">MCP Server</td>
+        <td>可以共享给团队所有人使用的 AI 工具</td>
+      </tr>
+      <tr>
+        <td>简单的一次性脚本</td>
+        <td class="bad">直接调 API</td>
+        <td>搭 MCP 架构的成本高于收益</td>
+      </tr>
+      <tr>
+        <td>该外部系统已有社区 MCP Server</td>
+        <td class="good">用社区现成的</td>
+        <td>如 GitHub、Jira、Slack 等已有高质量实现</td>
+      </tr>
+    </table>
+
+    <div class="callout tip">
+      <div class="callout-label">💡 实用建议</div>
+      <p>先查有没有现成的社区 MCP Server（<a href="https://github.com/modelcontextprotocol/servers" target="_blank">github.com/modelcontextprotocol/servers</a>），标准化工具（数据库、Git、邮件、日历等）几乎都有现成实现。只有业务独特的场景才需要自己写。</p>
+    </div>
+  </div>
+
+  <!-- 3.6 Summary -->
+  <div class="section">
+    <h3>3.6 MCP 核心要点总结</h3>
+    <div class="concept-grid">
+      <div class="concept-card">
+        <span class="icon">🔌</span>
+        <h5>开放标准</h5>
+        <p>基于 JSON-RPC，不绑定任何特定 AI 厂商，理论上任何模型都可支持。</p>
+      </div>
+      <div class="concept-card">
+        <span class="icon">🧩</span>
+        <h5>三类能力</h5>
+        <p>Tools（执行）、Resources（读取）、Prompts（模板）——覆盖大多数集成需求。</p>
+      </div>
+      <div class="concept-card">
+        <span class="icon">📝</span>
+        <h5>描述驱动</h5>
+        <p>工具描述的质量直接决定模型是否能正确调用。这是最容易被忽视的关键。</p>
+      </div>
+      <div class="concept-card">
+        <span class="icon">🔒</span>
+        <h5>isError 标志</h5>
+        <p>错误通过 isError 字段返回，而非 HTTP 状态码，让 AI 能感知并处理失败。</p>
+      </div>
+    </div>
+  </div>
+</div>
+</article>
+
+<!-- FOOTER -->
+<div style="background: var(--paper-dark); border-top: 1px solid var(--border); padding: 3rem 2rem; text-align: center; margin-top: 2rem;">
+  <div style="max-width: 600px; margin: 0 auto;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; margin-bottom: 1rem;">关于本指南</div>
+    <p style="color: var(--muted); font-size: 14px; margin-bottom: 1rem;">本教程聚焦于<strong>通用工程原理</strong>，所有概念和代码结构适用于 OpenAI、Anthropic、Google Gemini 等主流 LLM 平台，以及 LangChain、LlamaIndex 等开源框架。</p>
+    <p style="color: var(--muted); font-size: 14px;">学会原理，不被特定工具绑架。</p>
+  </div>
+</div>
+
+<footer>
+  <div>AI Agent 工程师指南 · 通用技术原理</div>
+  <div style="margin-top: 0.5rem; font-size: 11px;">基于开放标准 · 不绑定特定平台</div>
+</footer>
+
+</body>
+</html>
